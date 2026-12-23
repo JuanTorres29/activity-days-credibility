@@ -1,0 +1,48 @@
+name: Repeat the study
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repeat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: raw-${{ hashFiles('study/download.py') }}
+
+      - name: Download the public files
+        run: python study/download.py
+
+      - name: Try the methods on made-up people, where the answer is known
+        run: python -m pytest -q tests
+
+      - name: Build the tables of people and days
+        run: |
+          python study/people.py
+          python study/days.py
+
+      - name: Repeat the study
+        run: python study/measure.py
+
+      - name: Compare with the results in the repository
+        run: python tests/same_results.py

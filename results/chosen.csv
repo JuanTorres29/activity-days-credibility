@@ -1,0 +1,7 @@
+device,people,deaths,measure,days,weight,as_is,weighted,weight_low,weight_high,as_is_low,as_is_high,weighted_low,weighted_high
+"Hip, 2003 to 2006",2980,699,Total activity,Any day,0.7150,62.2332,72.5433,0.7016,0.7297,58.0657,64.8504,70.8623,73.7854
+"Hip, 2003 to 2006",2980,699,Total activity,"The most active day, and the model knows it",0.8686,41.0201,98.2406,0.8536,0.8830,24.4275,54.4112,85.2024,110.4356
+"Hip, 2003 to 2006",2980,699,Total activity,"The most active day, taken for any other",0.7150,41.0201,57.3463,0.7016,0.7297,24.4275,54.4112,46.1003,67.2404
+"Wrist, 2011 to 2014",3611,252,Total activity,Any day,0.7497,71.8364,78.2987,0.7374,0.7629,63.0292,74.1674,75.9012,79.5057
+"Wrist, 2011 to 2014",3611,252,Total activity,"The most active day, and the model knows it",0.9488,57.3942,94.6941,0.9389,0.9588,33.9968,66.7149,82.4699,107.8633
+"Wrist, 2011 to 2014",3611,252,Total activity,"The most active day, taken for any other",0.7497,57.3942,57.9015,0.7374,0.7629,33.9968,66.7149,42.7067,66.3350
