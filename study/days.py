@@ -10,7 +10,8 @@ from xpt import Xpt
 
 RAW, OUT = pathlib.Path("data/raw"), pathlib.Path("data")
 DAY, WEEK, PEOPLE = 1440, 7, 400
-STILL, STILLER, HARD = 100, 22, 2020  # counts per minute: the usual line under which a person sits, the one closest to a posture sensor (Koster, 2016), and where moderate effort starts (Troiano, 2008)
+STILL, STILLER, HARD = 100, 22, 2020  # counts per minute on the hip: the usual line under which a person sits, the one closest to a posture sensor (Koster, 2016), and where moderate effort starts (Troiano, 2008)
+STILL_WRIST, HARD_WRIST, STRICT_WRIST = 10.558, 19.614, 40  # MIMS units per minute on the wrist: Koster's line there, moderate effort (both in Karas, 2022), and a line that is crossed as few minutes a day as the one of the hip
 
 
 def runs(mask):
@@ -75,20 +76,35 @@ def hip(path):
         good = [x.column("PAXSTAT", i, i + 1)[0] == 1 and x.column("PAXCAL", i, i + 1)[0] == 1 for i in a]
         tables.append(pd.DataFrame({
             "seqn": np.repeat(who[a], WEEK), "day": np.tile(np.arange(WEEK), n), "weekday": np.nanmax(grid("PAXDAY").reshape(-1, DAY), axis=1, initial=0).astype(int),
-            "worn": worn.sum(1), "moved": (counts * worn).sum(1), "sitting": still.sum(1), "sitting_30": sat(still), "sitting_22": (worn & (counts < STILLER)).sum(1), "hard": (worn & (counts >= HARD)).sum(1),
+            "worn": worn.sum(1), "awake": worn.sum(1), "moved": (counts * worn).sum(1), "sitting": still.sum(1), "sitting_30": sat(still), "sitting_22": (worn & (counts < STILLER)).sum(1), "hard": (worn & (counts >= HARD)).sum(1),
             "sat_down": (moving[:, :-1] & still[:, 1:]).sum(1), "reliable": np.repeat(good, WEEK),
         }))
     return pd.concat(tables, ignore_index=True)
 
 
-def wrist(path):
-    """The daily summary of a sensor on the wrist, worn day and night. Movement is in MIMS units."""
-    t = Xpt(path).table(["SEQN", "PAXDAYD", "PAXDAYWD", "PAXTMD", "PAXVMD", "PAXMTSD", "PAXWWMD", "PAXSWMD", "PAXUMD"])
-    return pd.DataFrame({
+def wrist(daily, minutes):
+    """A sensor on the wrist, worn day and night: the CDC's summary of each day, and its minutes for how the person sat. Movement is in MIMS units."""
+    t = Xpt(daily).table(["SEQN", "PAXDAYD", "PAXDAYWD", "PAXTMD", "PAXVMD", "PAXMTSD", "PAXWWMD", "PAXSWMD", "PAXUMD"])
+    days = pd.DataFrame({
         "seqn": t["SEQN"].astype(int), "day": t["PAXDAYD"].astype(int), "weekday": t["PAXDAYWD"].astype(int),
-        "worn": t["PAXWWMD"] + t["PAXSWMD"] + t["PAXUMD"], "asleep": t["PAXSWMD"], "moved": t["PAXMTSD"],
+        "worn": t["PAXWWMD"] + t["PAXSWMD"] + t["PAXUMD"], "awake": t["PAXWWMD"], "asleep": t["PAXSWMD"], "moved": t["PAXMTSD"],
         "reliable": (t["PAXTMD"] == DAY) & (t["PAXVMD"] >= 1380) & (t["PAXMTSD"] > 0),  # a whole day, recorded almost without faults
     })
+    m = pd.read_parquet(minutes)
+    which = m["seqn"].to_numpy(np.int64) * 10 + m["day"].to_numpy()
+    first = np.flatnonzero(np.concatenate([[True], which[1:] != which[:-1]]))
+    first = first[np.diff(np.append(first, len(which))) == DAY]  # the first and the last day of each person are cut
+    minute = (first[:, None] + np.arange(DAY)).ravel()
+    awake = (m["status"].to_numpy()[minute] == 1).reshape(-1, DAY)
+    moved = m["thousandths"].to_numpy()[minute].reshape(-1, DAY)
+    still = awake & (moved < 1000 * STILL_WRIST)
+    moving = awake & ~still
+    days = days.merge(pd.DataFrame({
+        "seqn": which[first] // 10, "day": which[first] % 10, "sitting": still.sum(1), "sitting_30": sat(still),
+        "hard": (awake & (moved >= 1000 * HARD_WRIST)).sum(1), "strict": (awake & (moved >= 1000 * STRICT_WRIST)).sum(1), "sat_down": (moving[:, :-1] & still[:, 1:]).sum(1), "awake_minutes": awake.sum(1),
+    }), how="left", on=["seqn", "day"])
+    assert (days["awake_minutes"].isna() | (days["awake_minutes"] == days["awake"])).all(), "the minutes do not add up to the CDC's own summary of the day"
+    return days.drop(columns="awake_minutes")
 
 
 if __name__ == "__main__":
@@ -97,7 +113,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(RAW / f"PAXRAW_{cycle}.zip") as pack:
             tables.append(hip(pack.extract(pack.namelist()[0], folder)))
     pd.concat(tables, ignore_index=True).to_parquet(OUT / "hip.parquet")
-    pd.concat([wrist(RAW / f"PAXDAY_{cycle}.xpt") for cycle in "GH"], ignore_index=True).to_parquet(OUT / "wrist.parquet")
+    pd.concat([wrist(RAW / f"PAXDAY_{cycle}.xpt", RAW / f"PAXMIN_{cycle}.parquet") for cycle in "GH"], ignore_index=True).to_parquet(OUT / "wrist.parquet")
     for name in ("hip", "wrist"):
         t = pd.read_parquet(OUT / f"{name}.parquet")
         print(f"{name}: {t['seqn'].nunique():,} people, {len(t):,} days")

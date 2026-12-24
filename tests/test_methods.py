@@ -17,14 +17,18 @@ RAW = pathlib.Path("data/raw")
 
 
 def people(noise, slope=-0.8, count=6000, days=7, seed=3):
-    """Everyone has a usual level, and each day falls around it. The odds of dying follow the average of the recording."""
+    """Everyone has a usual level, and each day falls around it. The risk of dying follows the average of the recording."""
     rng = np.random.default_rng(seed)
     recorded = rng.normal(size=(count, 1)) + noise * rng.normal(size=(count, days))
     recorded[rng.random(recorded.shape) < 0.1] = np.nan  # a day that is not valid, now and then
     full = np.nanmean(recorded, 1)
     basic = np.column_stack([np.ones(count), rng.normal(size=count)])
     died = (rng.random(count) < 1 / (1 + np.exp(1.2 - 0.5 * basic[:, 1] - slope * full))).astype(float)
-    return types.SimpleNamespace(days={"level": recorded}, full={"level": full}, died=died, basic=basic, known=basic, like=np.ones((count, 1)), place=rng.integers(0, 60, count), weight=np.ones(count))
+    months = rng.exponential(300 * np.exp(-0.5 * basic[:, 1] - slope * full))
+    return types.SimpleNamespace(
+        days={"level": recorded}, full={"level": full}, died=died, ever=(months < 150).astype(float), months=np.ceil(np.minimum(months, 150)),
+        basic=basic, known=basic, like=np.ones((count, 1)), place=rng.integers(0, 60, count), weight=np.ones(count),
+    )
 
 
 def test_a_stretch_starts_and_ends_where_it_should():
@@ -52,9 +56,9 @@ def test_only_long_stretches_count_as_long():
 
 def test_what_was_expected_takes_out_age_sex_weekday_and_hours():
     rng = np.random.default_rng(1)
-    days = pd.DataFrame({"age": rng.uniform(50, 84, 5000), "male": rng.integers(0, 2, 5000), "worn": rng.uniform(600, 1100, 5000), "weekday": rng.integers(1, 8, 5000)})
+    days = pd.DataFrame({"age": rng.uniform(50, 84, 5000), "male": rng.integers(0, 2, 5000), "awake": rng.uniform(600, 1100, 5000), "weekday": rng.integers(1, 8, 5000)})
     own = rng.normal(size=5000)
-    value = own - 0.05 * days["age"] + 0.4 * days["male"] + 0.002 * days["worn"] + 0.3 * (days["weekday"] == 1)
+    value = own - 0.05 * days["age"] + 0.4 * days["male"] + 0.002 * days["awake"] + 0.3 * (days["weekday"] == 1)
     assert np.corrcoef(value - m.expected(days, value.to_numpy()), own)[0, 1] > 0.995
 
 
@@ -103,6 +107,38 @@ def test_the_odds_come_back_and_a_weight_of_two_is_the_same_person_twice():
     assert m.logistic(X[:3000], data.died[:3000], w) == pytest.approx(m.logistic(X[again], data.died[again], np.ones(3500)), abs=1e-5)
 
 
+def test_the_risk_comes_back_and_no_other_answer_fits_better():
+    data = people(0, count=5000)
+    X = np.column_stack([data.basic[:, 1], data.full["level"]])
+    b = m.cox(X, data.months, data.ever, data.weight)
+    assert b == pytest.approx([0.5, -0.8], abs=0.06)
+
+    def fit(b):  # one death at a time, against everyone still followed that month
+        risk = np.exp(X @ b)
+        return sum(np.log(risk[i] / risk[data.months >= data.months[i]].sum()) for i in np.flatnonzero(data.ever))
+
+    assert all(fit(b) > fit(b + step) for step in ([0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]))
+
+
+def test_a_weight_of_two_is_the_same_person_twice_for_the_risk_too():
+    data = people(0, count=1500)
+    X = np.column_stack([data.basic[:, 1], data.full["level"]])
+    w = np.where(np.arange(1500) < 300, 2.0, 1.0)
+    again = np.concatenate([np.arange(1500), np.arange(300)])
+    assert m.cox(X, data.months, data.ever, w) == pytest.approx(m.cox(X[again], data.months[again], data.ever[again], np.ones(1800)), abs=1e-5)
+    nobody = np.where(np.arange(1500) < 300, 0.0, 1.0)  # and a weight of zero, nobody
+    assert m.cox(X, data.months, data.ever, nobody) == pytest.approx(m.cox(X[300:], data.months[300:], data.ever[300:], np.ones(1200)), abs=1e-5)
+
+
+def test_the_curve_bends_in_the_middle_and_is_straight_at_the_ends():
+    x = np.linspace(-3, 3, 601)
+    bend = np.abs(np.diff(m.curve(x), 2, axis=0)).max(1)
+    assert bend[:28].max() < 1e-9 and bend[-28:].max() < 1e-9 and bend[100:500].min() > 1e-6
+    smooth = np.column_stack([np.ones(601), m.curve(x)])
+    for shape in (x, np.tanh(x), 1 / (1 + np.exp(-2 * x))):
+        assert np.abs(smooth @ np.linalg.lstsq(smooth, shape, rcond=None)[0] - shape).max() < 0.12
+
+
 def test_the_concordance_counts_pairs():
     assert m.concordance(np.array([1, 2, 2, 3.0]), np.array([0, 0, 1, 1.0]), np.ones(4)) == pytest.approx(3.5 / 4)
 
@@ -137,20 +173,28 @@ def test_a_real_signal_adds_and_an_empty_one_does_not():
     assert study.adds(data, "empty", data.weight, 1, data.basic).loc[0, "gain"] < 4
 
 
-def test_the_odds_of_one_measure_with_the_other_held_equal():
-    data = people(0, slope=-0.8, count=30000)
+def test_the_risk_of_one_measure_with_the_other_held_equal():
+    data = people(0, count=30000)
     data.full["shadow"] = data.full["level"] + np.random.default_rng(4).normal(size=30000)  # it only knows what the level knows, and worse
-    alone = study.odds(data, "shadow", data.weight, 1, data.basic).loc[0, "odds"]
-    assert alone < 0.75 and study.odds(data, "shadow", data.weight, 1, np.column_stack([data.basic, data.full["level"]])).loc[0, "odds"] == pytest.approx(1, abs=0.05)
+    alone = study.risk(data, "shadow", data.weight, 1, data.basic).loc[0, "risk"]
+    assert alone < 0.75 and study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, data.full["level"]])).loc[0, "risk"] == pytest.approx(1, abs=0.04)
 
 
 def test_wide_groups_leave_part_of_the_measure_unequal():
-    data = people(0, slope=-0.8, count=30000)
+    data = people(0, count=30000)
     data.full[study.ACTIVITY] = data.full["level"]
     data.full["shadow"] = data.full["level"] + 0.5 * np.random.default_rng(4).normal(size=30000)
-    thirds, tenths, all_along = (study.odds(data, "shadow", data.weight, 1, np.column_stack([data.basic, study.held(data, given)])).loc[0, "odds"] for given in (*list(study.CUTS)[::2], study.ACTIVITY))
+    thirds, tenths, along = (study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, study.held(data, given)])).loc[0, "risk"] for given in (*list(study.CUTS)[::2], list(study.CURVES)[0]))
     assert study.held(data, list(study.CUTS)[0]).sum(0) == pytest.approx([10000, 10000], abs=1)
-    assert thirds < tenths - 0.05 < all_along - 0.05 and all_along == pytest.approx(1, abs=0.06)
+    assert thirds < tenths - 0.05 < along - 0.05 and along == pytest.approx(1, abs=0.05)
+
+
+def test_a_curve_holds_equal_what_a_straight_line_does_not():
+    data = people(0, count=30000)
+    data.full[study.ACTIVITY] = np.exp(data.full["level"])  # the risk is not a straight line of what was measured
+    data.full["shadow"] = data.full["level"] + 0.5 * np.random.default_rng(4).normal(size=30000)
+    line, along = (study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, study.held(data, given)])).loc[0, "risk"] for given in (study.ACTIVITY, list(study.CURVES)[0]))
+    assert line < 0.85 and along == pytest.approx(1, abs=0.07)
 
 
 def test_deaths_over_expected_are_even_when_the_measure_says_nothing():

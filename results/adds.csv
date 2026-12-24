@@ -13,5 +13,13 @@ device,people,deaths,measure,known,given,gain,concordance_before,concordance_aft
 "Hip, 2003 to 2006",2980,699,Chance of sitting down,Age and sex,Total activity,3.2703,0.7986,0.7991,-5.6450,13.5606,0.7765,0.8165,0.7763,0.8170
 "Hip, 2003 to 2006",2980,699,Chance of sitting down,"Age, sex and health",,50.9104,0.8285,0.8353,24.7977,80.0416,0.8024,0.8423,0.8091,0.8486
 "Hip, 2003 to 2006",2980,699,Chance of sitting down,"Age, sex and health",Total activity,-0.5910,0.8365,0.8363,-6.0877,5.5576,0.8110,0.8498,0.8106,0.8495
-"Wrist, 2011 to 2014",3611,252,Total activity,Age and sex,,97.2104,0.6560,0.7236,50.9277,144.1391,0.6071,0.6859,0.6802,0.7509
-"Wrist, 2011 to 2014",3611,252,Total activity,"Age, sex and health",,34.4126,0.7742,0.7854,5.3501,63.5662,0.7282,0.7894,0.7393,0.8018
+"Wrist, 2011 to 2014",3611,252,Total activity,Age and sex,,66.7332,0.6560,0.7133,31.7027,104.1815,0.6071,0.6859,0.6684,0.7419
+"Wrist, 2011 to 2014",3611,252,Total activity,"Age, sex and health",,18.3442,0.7742,0.7799,-2.9730,44.4889,0.7282,0.7894,0.7342,0.7956
+"Wrist, 2011 to 2014",3611,252,Sitting,Age and sex,,33.9022,0.6560,0.6910,9.0680,61.2542,0.6071,0.6859,0.6447,0.7183
+"Wrist, 2011 to 2014",3611,252,Sitting,Age and sex,Total activity,15.6006,0.7133,0.7230,-5.0488,38.4965,0.6684,0.7419,0.6747,0.7494
+"Wrist, 2011 to 2014",3611,252,Sitting,"Age, sex and health",,7.5861,0.7742,0.7770,-7.5757,27.4441,0.7282,0.7894,0.7312,0.7923
+"Wrist, 2011 to 2014",3611,252,Sitting,"Age, sex and health",Total activity,2.6305,0.7799,0.7789,-9.4233,16.3230,0.7342,0.7956,0.7298,0.7952
+"Wrist, 2011 to 2014",3611,252,Chance of sitting down,Age and sex,,76.8408,0.6560,0.7106,40.2512,113.5154,0.6071,0.6859,0.6668,0.7390
+"Wrist, 2011 to 2014",3611,252,Chance of sitting down,Age and sex,Total activity,8.6127,0.7133,0.7113,-5.4177,22.7980,0.6684,0.7419,0.6642,0.7394
+"Wrist, 2011 to 2014",3611,252,Chance of sitting down,"Age, sex and health",,23.7839,0.7742,0.7807,0.5485,50.5931,0.7282,0.7894,0.7350,0.7965
+"Wrist, 2011 to 2014",3611,252,Chance of sitting down,"Age, sex and health",Total activity,3.2898,0.7799,0.7799,-7.6639,14.6575,0.7342,0.7956,0.7340,0.7954

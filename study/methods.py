@@ -5,12 +5,14 @@ import pandas as pd
 FOLDS = 10
 
 
-def expected(days, value, hours=True):
-    """What is expected that day for the person's age and sex, the day of the week and the hours the sensor was worn."""
+def expected(days, value, hours="awake"):
+    """What is expected that day for the person's age and sex, the day of the week and the hours the person was awake with the sensor on."""
     a, m = (days["age"].to_numpy(float) - 65) / 10, days["male"].to_numpy(float)
-    worn = days["worn"].to_numpy(float) / days["worn"].mean() - 1
-    week = pd.get_dummies(days["weekday"]).to_numpy(float)[:, 1:]
-    X = np.column_stack([np.ones(len(days)), a, a**2, m, m * a, m * a**2, week] + ([worn, worn**2] if hours else []))
+    X = [np.ones(len(days)), a, a**2, m, m * a, m * a**2, pd.get_dummies(days["weekday"]).to_numpy(float)[:, 1:]]
+    if hours:
+        h = days[hours].to_numpy(float) / days[hours].mean() - 1
+        X += [h, h**2]
+    X = np.column_stack(X)
     return X @ np.linalg.lstsq(X, value, rcond=None)[0]
 
 
@@ -59,6 +61,44 @@ def logistic(X, y, w):
         if np.abs(step).max() < 1e-7:
             break
     return b
+
+
+def cox(X, months, died, w):
+    """The risk of dying of each person next to that of everyone still followed that month: Cox's model, with Breslow's rule for deaths in the same month."""
+    seen = w > 0
+    order = np.flatnonzero(seen)[np.argsort(-months[seen], kind="stable")]
+    X, months, w = X[order] - X[order].mean(0), months[order], w[order]
+    dead = np.flatnonzero(died[order] > 0)
+    still = (np.searchsorted(-months, -months, side="right") - 1)[dead]  # the last of the people who were followed at least as long
+    share = np.bincount(still, w[dead], len(w))
+
+    def look(b):
+        score = X @ b
+        at_risk = w * np.exp(score - score.max())
+        everyone = np.cumsum(at_risk)
+        return (w[dead] * (score[dead] - score.max() - np.log(everyone[still]))).sum(), at_risk, everyone
+
+    b = np.zeros(X.shape[1])
+    fit, at_risk, everyone = look(b)
+    for _ in range(50):
+        usual = np.cumsum(at_risk[:, None] * X, 0)[still] / everyone[still][:, None]
+        faced = np.cumsum((share / everyone)[::-1])[::-1]
+        slope = (w[dead][:, None] * (X[dead] - usual)).sum(0)
+        step = np.linalg.solve((X * (at_risk * faced)[:, None]).T @ X - (usual * w[dead][:, None]).T @ usual + 1e-6 * np.eye(len(b)), slope)
+        while (new := look(b + step))[0] < fit - 1e-9 and np.abs(step).max() > 1e-7:
+            step = step / 2
+        b, (fit, at_risk, everyone) = b + step, new
+        if np.abs(step).max() < 1e-7:
+            break
+    return b
+
+
+def curve(x):
+    """The columns of a curve that is free to bend at four points and straight at both ends."""
+    a, b, c, d = np.quantile(x, (0.05, 0.35, 0.65, 0.95))
+    over = lambda k: np.clip(x - k, 0, None) ** 3
+    bend = lambda k: (over(k) - over(d)) / (d - k)
+    return np.column_stack([x, bend(a) - bend(c), bend(b) - bend(c)])
 
 
 def surprise(score, y):
