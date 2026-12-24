@@ -23,6 +23,8 @@ device,doubt,people,deaths,measure,days,weight,as_is,weighted,lasts,weight_low,w
 "Hip, 2003 to 2006",Activity without the logarithm,2980,699,Total activity,all,1.0000,100.0000,100.0000,0.8248,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.7881,0.8637
 "Hip, 2003 to 2006",Without correcting for the hours of use,2980,699,Total activity,1,0.7189,63.0625,73.0413,0.6018,0.7068,0.7328,59.4021,65.5113,71.4677,74.3785,0.5845,0.6192
 "Hip, 2003 to 2006",Without correcting for the hours of use,2980,699,Total activity,all,1.0000,100.0000,100.0000,0.8369,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8164,0.8563
+"Hip, 2003 to 2006",With the hours awake already in the model,2980,699,Total activity,1,0.7138,62.5615,72.6851,0.6008,0.7000,0.7278,58.3319,65.5921,70.9770,73.9996,0.5815,0.6211
+"Hip, 2003 to 2006",With the hours awake already in the model,2980,699,Total activity,all,1.0000,100.0000,100.0000,0.8403,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8183,0.8624
 "Hip, 2003 to 2006",With the health questions already in the model,2980,699,Total activity,1,0.6715,53.3295,68.8455,0.6008,0.6569,0.6823,43.0711,57.8091,65.9226,70.2327,0.5815,0.6211
 "Hip, 2003 to 2006",With the health questions already in the model,2980,699,Total activity,all,1.0000,100.0000,100.0000,0.8403,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8183,0.8624
 "Hip, 2003 to 2006",Deaths in five years,2980,299,Sitting,1,0.6626,50.7563,67.3420,0.5378,0.6483,0.6761,30.3170,54.4092,64.9431,69.1606,0.5169,0.5589
@@ -49,6 +51,8 @@ device,doubt,people,deaths,measure,days,weight,as_is,weighted,lasts,weight_low,w
 "Hip, 2003 to 2006",A risk that bends,2980,699,Sitting,all,1.0000,100.0000,100.0000,0.8116,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.7898,0.8361
 "Hip, 2003 to 2006",Without correcting for the hours of use,2980,699,Sitting,1,0.6089,32.6653,61.1825,0.4780,0.5900,0.6269,-46.0975,38.7144,58.1305,63.3541,0.4449,0.5069
 "Hip, 2003 to 2006",Without correcting for the hours of use,2980,699,Sitting,all,1.0000,100.0000,100.0000,0.7847,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.7494,0.8200
+"Hip, 2003 to 2006",With the hours awake already in the model,2980,699,Sitting,1,0.6622,51.3692,67.3779,0.5378,0.6467,0.6752,42.4243,54.3531,65.6227,68.8167,0.5169,0.5589
+"Hip, 2003 to 2006",With the hours awake already in the model,2980,699,Sitting,all,1.0000,100.0000,100.0000,0.8116,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.7898,0.8361
 "Hip, 2003 to 2006",With the health questions already in the model,2980,699,Sitting,1,0.6281,41.4828,64.1642,0.5378,0.6128,0.6388,6.8395,47.7344,61.1512,66.2994,0.5169,0.5589
 "Hip, 2003 to 2006",With the health questions already in the model,2980,699,Sitting,all,1.0000,100.0000,100.0000,0.8116,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.7898,0.8361
 "Wrist, 2011 to 2014",Without the deaths of the first two years,3528,169,Total activity,1,0.7105,59.1705,73.2584,0.6225,0.7000,0.7212,-36.0468,62.1859,67.5189,76.7084,0.6064,0.6387
@@ -73,6 +77,8 @@ device,doubt,people,deaths,measure,days,weight,as_is,weighted,lasts,weight_low,w
 "Wrist, 2011 to 2014",Without correcting for the hours of use,3611,252,Total activity,all,1.0000,100.0000,100.0000,0.8821,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8628,0.8998
 "Wrist, 2011 to 2014","Corrected for the hours of use, asleep or awake",3611,252,Total activity,1,0.7497,71.8364,78.2987,0.6606,0.7374,0.7629,63.0292,74.1674,75.9012,79.5057,0.6421,0.6790
 "Wrist, 2011 to 2014","Corrected for the hours of use, asleep or awake",3611,252,Total activity,all,1.0000,100.0000,100.0000,0.8811,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8620,0.8990
+"Wrist, 2011 to 2014",With the hours awake already in the model,3611,252,Total activity,1,0.7113,62.2351,73.7829,0.6283,0.6991,0.7205,52.4268,65.8530,71.4900,76.6634,0.6124,0.6442
+"Wrist, 2011 to 2014",With the hours awake already in the model,3611,252,Total activity,all,1.0000,100.0000,100.0000,0.8770,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8629,0.8911
 "Wrist, 2011 to 2014",With the health questions already in the model,3611,252,Total activity,1,0.6784,57.1283,73.5814,0.6283,0.6644,0.6882,-191.9948,241.5904,57.0888,106.8285,0.6124,0.6442
 "Wrist, 2011 to 2014",With the health questions already in the model,3611,252,Total activity,all,1.0000,100.0000,100.0000,0.8770,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8629,0.8911
 "Wrist, 2011 to 2014",Without the deaths of the first two years,3528,169,Sitting,1,0.6664,38.1493,67.4303,0.5655,0.6545,0.6759,-229.7092,574.7885,45.1488,77.2303,0.5495,0.5801
@@ -95,5 +101,7 @@ device,doubt,people,deaths,measure,days,weight,as_is,weighted,lasts,weight_low,w
 "Wrist, 2011 to 2014",Without correcting for the hours of use,3611,252,Sitting,all,1.0000,100.0000,100.0000,0.8347,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8177,0.8518
 "Wrist, 2011 to 2014","Corrected for the hours of use, asleep or awake",3611,252,Sitting,1,0.6311,28.7354,64.5509,0.5263,0.6184,0.6408,-159.8485,166.5465,53.5418,72.0097,0.5097,0.5433
 "Wrist, 2011 to 2014","Corrected for the hours of use, asleep or awake",3611,252,Sitting,all,1.0000,100.0000,100.0000,0.8340,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8167,0.8509
+"Wrist, 2011 to 2014",With the hours awake already in the model,3611,252,Sitting,1,0.6659,46.0879,67.5780,0.5698,0.6531,0.6742,7.3046,52.9753,63.2939,70.6007,0.5543,0.5848
+"Wrist, 2011 to 2014",With the hours awake already in the model,3611,252,Sitting,all,1.0000,100.0000,100.0000,0.8490,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8325,0.8647
 "Wrist, 2011 to 2014",With the health questions already in the model,3611,252,Sitting,1,0.6320,27.4021,69.3642,0.5698,0.6170,0.6418,-708.1277,582.6252,-16.8155,134.6703,0.5543,0.5848
 "Wrist, 2011 to 2014",With the health questions already in the model,3611,252,Sitting,all,1.0000,100.0000,100.0000,0.8490,1.0000,1.0000,100.0000,100.0000,100.0000,100.0000,0.8325,0.8647

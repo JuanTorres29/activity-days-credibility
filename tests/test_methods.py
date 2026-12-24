@@ -173,18 +173,34 @@ def test_a_real_signal_adds_and_an_empty_one_does_not():
     assert study.adds(data, "empty", data.weight, 1, data.basic).loc[0, "gain"] < 4
 
 
+def risk(data, name, before, years=study.ALL):
+    return study.risk(data, name, data.weight, 1, before, (years,)).loc[years, "risk"]
+
+
 def test_the_risk_of_one_measure_with_the_other_held_equal():
     data = people(0, count=30000)
     data.full["shadow"] = data.full["level"] + np.random.default_rng(4).normal(size=30000)  # it only knows what the level knows, and worse
-    alone = study.risk(data, "shadow", data.weight, 1, data.basic).loc[0, "risk"]
-    assert alone < 0.75 and study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, data.full["level"]])).loc[0, "risk"] == pytest.approx(1, abs=0.04)
+    assert risk(data, "shadow", data.basic) < 0.75
+    assert risk(data, "shadow", np.column_stack([data.basic, data.full["level"]])) == pytest.approx(1, abs=0.04)
+
+
+def test_a_risk_that_wears_off_is_seen_by_the_years_since_the_recording():
+    data = people(0, count=60000)
+    rng = np.random.default_rng(11)
+    early, late = rng.exponential(200 * np.exp(0.8 * data.full["level"])), 60 + rng.exponential(200, 60000)  # after five years, the level says nothing
+    data.months = np.ceil(np.where(early <= 60, early, late))
+    data.ever = (data.months <= 200).astype(float)
+    assert risk(data, "level", data.basic, "The first five") == pytest.approx(np.exp(-0.8), abs=0.03)
+    assert risk(data, "level", data.basic, "After ten") == pytest.approx(1, abs=0.04)
+    assert np.exp(-0.8) + 0.1 < risk(data, "level", data.basic) < 0.9  # one number for all the years hides both
+    assert sum(study.dead_during(data, years).sum() for years in ("The first five", "Five to ten", "After ten")) == data.ever.sum()
 
 
 def test_wide_groups_leave_part_of_the_measure_unequal():
     data = people(0, count=30000)
     data.full[study.ACTIVITY] = data.full["level"]
     data.full["shadow"] = data.full["level"] + 0.5 * np.random.default_rng(4).normal(size=30000)
-    thirds, tenths, along = (study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, study.held(data, given)])).loc[0, "risk"] for given in (*list(study.CUTS)[::2], list(study.CURVES)[0]))
+    thirds, tenths, along = (risk(data, "shadow", np.column_stack([data.basic, study.held(data, given)])) for given in (*list(study.CUTS)[::2], list(study.CURVES)[0]))
     assert study.held(data, list(study.CUTS)[0]).sum(0) == pytest.approx([10000, 10000], abs=1)
     assert thirds < tenths - 0.05 < along - 0.05 and along == pytest.approx(1, abs=0.05)
 
@@ -193,7 +209,7 @@ def test_a_curve_holds_equal_what_a_straight_line_does_not():
     data = people(0, count=30000)
     data.full[study.ACTIVITY] = np.exp(data.full["level"])  # the risk is not a straight line of what was measured
     data.full["shadow"] = data.full["level"] + 0.5 * np.random.default_rng(4).normal(size=30000)
-    line, along = (study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, study.held(data, given)])).loc[0, "risk"] for given in (study.ACTIVITY, list(study.CURVES)[0]))
+    line, along = (risk(data, "shadow", np.column_stack([data.basic, study.held(data, given)])) for given in (study.ACTIVITY, list(study.CURVES)[0]))
     assert line < 0.85 and along == pytest.approx(1, abs=0.07)
 
 

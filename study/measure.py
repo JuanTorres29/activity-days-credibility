@@ -10,9 +10,15 @@ from methods import concordance, cox, curve, expected, folds, lasting, logistic,
 OUT = pathlib.Path("results")
 HIP, WRIST = "Hip, 2003 to 2006", "Wrist, 2011 to 2014"
 HORIZON = {HIP: 120, WRIST: 57}  # months in which everyone was followed
-ACTIVITY, SITTING, LONG, AGAIN, HARD, STRICT = "Total activity", "Sitting", "Sitting 30 minutes or more", "Chance of sitting down", "Moderate to vigorous activity", "Minutes over 40 MIMS"
+NINE, ALL = "Nine years", "Until the end of 2019"  # the wrist sample was followed for about nine years at most, and the hip one for 17
+YEARS = {NINE: (-1, 108), "The first five": (-1, 60), "Five to ten": (60, 120), "After ten": (120, np.inf), ALL: (-1, np.inf)}  # deaths after the first month and up to the second, counted from the recording
+ACTIVITY, SITTING, LONG, AGAIN, HARD, AWAKE = "Total activity", "Sitting", "Sitting 30 minutes or more", "Chance of sitting down", "Moderate to vigorous activity", "Hours awake"
+LINES = {
+    HIP: {HARD: "over_2020"} | {f"Minutes over {line} counts": f"over_{line}" for line in (500, 1000, 1500, 3000)},
+    WRIST: {HARD: "over_19.614"} | {f"Minutes over {line} MIMS": f"over_{line}" for line in (25, 30, 35, 40, 50)},
+}
 UNITS = f"{ACTIVITY} without the logarithm"
-AGE_SEX, AND_HEALTH = "Age and sex", "Age, sex and health"
+AGE_SEX, AND_HEALTH, AND_HOURS = "Age and sex", "Age, sex and health", "Age, sex and hours awake"
 CURVES = {f"{name}, along a curve": name for name in (ACTIVITY, UNITS)}
 CUTS = {f"{ACTIVITY}, in thirds": 3, f"{ACTIVITY}, in fifths": 5, f"{ACTIVITY}, in tenths": 10}
 ANY, KNOWN, UNKNOWN = "Any day", "The most active day, and the model knows it", "The most active day, taken for any other"
@@ -38,16 +44,16 @@ class Data:
         d = d[d["reliable"] & (d["worn"] >= (worn or (600 if hip else 1369)))]
         d = d if hip else d[d["asleep"] < asleep]  # on the wrist, a sensor left on a table looks like someone asleep (Belcher, 2021)
         d = d[d.groupby("seqn")["seqn"].transform("size") >= least]
-        self.usual = {"Awake with the sensor on": d["awake"], SITTING: d["sitting"], HARD: d["hard"], LONG: d["sitting_30"], "Days without that": 100 * (d["sitting_30"] == 0)} | ({} if hip else {STRICT: d["strict"]})
-        self.usual = {name: value.mean() for name, value in self.usual.items()}
+        over = {name: d[column] for name, column in LINES[device].items()}
+        self.usual = {name: value.mean() for name, value in {"Awake with the sensor on": d["awake"], SITTING: d["sitting"], LONG: d["sitting_30"], "Days without that": 100 * (d["sitting_30"] == 0), **over}.items()}
         moved = d["moved"].clip(lower=1000 if hip else 1)
         values = {
-            ACTIVITY: moved if plain else np.log(moved), UNITS: moved, HARD: np.sqrt(d["hard"]),
-            SITTING: d[sitting], LONG: d["sitting_30"], AGAIN: d["sat_down"] / (d["awake"] - d["sitting"]).clip(lower=1),
-        } | ({} if hip else {STRICT: np.sqrt(d["strict"])})
+            ACTIVITY: moved if plain else np.log(moved), UNITS: moved, SITTING: d[sitting], LONG: d["sitting_30"], AGAIN: d["sat_down"] / (d["awake"] - d["sitting"]).clip(lower=1),
+            AWAKE: d[hours or "awake"], **{name: np.sqrt(minutes) for name, minutes in over.items()},
+        }
         self.days, self.unit = {}, {}
         for name, value in values.items():
-            wide = d.assign(gap=value - expected(d, value.to_numpy(float), hours)).pivot(index="seqn", columns="day", values="gap")
+            wide = d.assign(gap=value - expected(d, value.to_numpy(float), None if name == AWAKE else hours)).pivot(index="seqn", columns="day", values="gap")
             self.unit[name] = np.nanmean(wide.to_numpy(float), axis=1).std()  # one standard deviation between people
             self.days[name] = wide.to_numpy(float) / self.unit[name]
         self.people = people.set_index("seqn").loc[wide.index].reset_index()
@@ -56,16 +62,23 @@ class Data:
             self.people, self.days = self.people[keep].reset_index(drop=True), {name: days[keep] for name, days in self.days.items()}
         self.full = {name: np.nanmean(days, 1) for name, days in self.days.items()}
         self.died = dead(self.people, horizon or HORIZON[device]).to_numpy(float)
-        self.ever, self.months = dead(self.people, horizon or np.inf).to_numpy(float), self.people["months"].clip(upper=horizon).to_numpy(float)
+        self.ever, self.months = dead(self.people, np.inf).to_numpy(float), self.people["months"].to_numpy(float)
         self.place = self.people.groupby(["cycle", "stratum", "psu"]).ngroup().to_numpy()
         self.weight = (self.people["weight"] / self.people["weight"].mean()).to_numpy(float) if weights else np.ones(len(self.people))
         self.basic = age_and_sex(self.people)
         self.health = np.column_stack([self.basic, health(self.people)])
-        self.known, self.like = (self.basic, np.ones((len(self.people), 1))) if known == AGE_SEX else (self.health, self.health)
+        self.hours = np.column_stack([self.full[AWAKE], self.full[AWAKE]**2])
+        self.known = {AGE_SEX: self.basic, AND_HEALTH: self.health, AND_HOURS: np.column_stack([self.basic, self.hours])}[known]
+        self.like = np.ones((len(self.people), 1)) if known == AGE_SEX else self.known
 
 
 def dead(people, horizon):
     return (people["died"] == 1) & (people["months"] <= horizon)
+
+
+def dead_during(data, years):
+    start, stop = YEARS[years]
+    return data.ever * (data.months > start) * (data.months <= stop)
 
 
 def age_and_sex(people):
@@ -180,10 +193,11 @@ def adds(data, name, w, turns, before):
     return pd.DataFrame([{"gain": gain, "concordance_before": concordance(scores[0], data.died, w), "concordance_after": concordance(scores[1], data.died, w)}])
 
 
-def risk(data, name, w, turns, before):
-    """How many times higher the risk of dying is with 30 more minutes of sitting a day, or one standard deviation more of another measure, and the rest equal. From every death until the end of 2019."""
+def risk(data, name, w, turns, before, years=tuple(YEARS)):
+    """How many times higher the death rate is with 30 more minutes of sitting a day, or one standard deviation more of another measure, and the rest equal, by the years since the recording."""
     more = 30 / data.unit[name] if name == SITTING else 1
-    return pd.DataFrame([{"risk": np.exp(more * cox(np.column_stack([before[:, 1:], data.full[name]]), data.months, data.ever, w)[-1])}])
+    X, died = np.column_stack([before[:, 1:], data.full[name]]), {y: dead_during(data, y) for y in years}
+    return pd.DataFrame({"risk": {y: np.exp(more * cox(X, data.months, d, w)[-1]) for y, d in died.items() if d.any()}}).rename_axis("years")
 
 
 def fifths(data, name, w, turns, before):
@@ -224,38 +238,39 @@ def who_is_in():
     return pd.DataFrame(rows)
 
 
-TEN, UNTIL, HEALTHY, REST, STILLER, BENT, PLAIN, NO_HOURS, ALL_HOURS, ASKED = (
-    "Deaths in ten years", "Deaths until the end of 2019", "People in good health", "The rest of the people", "Sitting under 22 counts a minute", "A risk that bends", "Activity without the logarithm",
-    "Without correcting for the hours of use", "Corrected for the hours of use, asleep or awake", "With the health questions already in the model",
+FIVE, UNTIL, HEALTHY, REST, STILLER, BENT, PLAIN, NO_HOURS, ALL_HOURS, HOURS_KNOWN, ASKED = (
+    "Deaths in five years", "Deaths until the end of 2019", "People in good health", "The rest of the people", "Sitting under 22 counts a minute", "A risk that bends", "Activity without the logarithm",
+    "Without correcting for the hours of use", "Corrected for the hours of use, asleep or awake", "With the hours awake already in the model", "With the health questions already in the model",
 )
 DOUBTS = {
     HIP: {
-        "Deaths in five years": {"horizon": 60}, TEN: {"horizon": 120}, UNTIL: {"horizon": 10**4}, "Without the deaths of the first two years": {"only": lambda p: ~dead(p, 24)},
+        FIVE: {"horizon": 60}, UNTIL: {"horizon": 10**4}, "Without the deaths of the first two years": {"only": lambda p: ~dead(p, 24)},
         "Days with 8 hours or more": {"worn": 480}, "Days with 12 hours or more": {"worn": 720}, "Only people with seven valid days": {"least": 7},
         "Ages 50 to 69": {"ages": (50, 69)}, "Ages 70 to 84": {"ages": (70, 84)}, "With the survey's weights": {"weights": True}, HEALTHY: {"only": well}, REST: {"only": lambda p: ~well(p)}, STILLER: {"sitting": "sitting_22"},
-        BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, ASKED: {"known": AND_HEALTH},
+        BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, HOURS_KNOWN: {"known": AND_HOURS}, ASKED: {"known": AND_HEALTH},
     },
     WRIST: {
         "Without the deaths of the first two years": {"only": lambda p: ~dead(p, 24)}, "Days with 16 hours or more": {"worn": 960}, "Counting days with 17 hours asleep or more": {"asleep": 1441}, "Only people with seven valid days": {"least": 7},
         "Ages 50 to 69": {"ages": (50, 69)}, "Ages 70 to 79": {"ages": (70, 79)}, "With the survey's weights": {"weights": True}, HEALTHY: {"only": well}, REST: {"only": lambda p: ~well(p)},
-        BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, ALL_HOURS: {"hours": "worn"}, ASKED: {"known": AND_HEALTH},
+        BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, ALL_HOURS: {"hours": "worn"}, HOURS_KNOWN: {"known": AND_HOURS}, ASKED: {"known": AND_HEALTH},
     },
 }
-GIVEN = {"adds": {SITTING: (ACTIVITY,), LONG: (ACTIVITY,), AGAIN: (ACTIVITY,)}, "risks": {SITTING: (HARD, STRICT, *CURVES, *CUTS)}}  # what else is known, or held equal
 
 
-def job(table, device, doubt, name, draws):
-    """One table for one measure. The jobs are independent, so they run at the same time."""
+def job(table, device, doubt, name, given, draws):
+    """One table for one measure, with something else held equal or nothing. The jobs are independent, so they run at the same time."""
     data = Data(device, **DOUBTS[device].get(doubt, {}))
-    if table in ("adds", "risks", "fifths"):
+    if table in ("adds", "risks", "lines", "fifths"):
         rows = []
         for known, base in ((AGE_SEX, data.basic), (AND_HEALTH, data.health)):
-            for given in ("", *GIVEN.get(table, {}).get(name, ())):
-                if given == STRICT and device == HIP:
-                    continue
-                before = np.column_stack([base, held(data, given)]) if given else base
-                found = with_intervals(data, lambda w, turns: {"adds": adds, "risks": risk, "fifths": fifths}[table](data, name, w, turns, before), draws)
-                rows.append(found.assign(known=known, given=given))
+            before = np.column_stack([base] + [data.hours] * (table != "fifths" and name != AWAKE) + ([held(data, given)] if given else []))
+            if table in ("risks", "lines"):
+                years = (NINE,) if table == "lines" else (NINE, ALL) if doubt else tuple(YEARS)
+                found = with_intervals(data, lambda w, turns: risk(data, name, w, turns, before, years), draws)
+                found["deaths"] = [int(dead_during(data, y).sum()) for y in found["years"]]
+            else:
+                found = with_intervals(data, lambda w, turns: (adds if table == "adds" else fifths)(data, name, w, turns, before), draws)
+            rows.append(found.assign(known=known, given=given))
         found = pd.concat(rows)
     elif table == "tenths":
         found = with_intervals(data, lambda w, turns: tenths(data, name, w, turns), draws)
@@ -266,7 +281,7 @@ def job(table, device, doubt, name, draws):
     else:
         parts = {size: windows(data.days[name], size) for size in ((1,) if doubt else SIZES)}
         found = with_intervals(data, lambda w, turns: left(data, name, w, turns, parts, bent if doubt == BENT else straight), draws)
-    return table, found.assign(device=device, people=len(data.died), deaths=int((data.ever if table == "risks" else data.died).sum()), measure=name, **({"doubt": doubt} if doubt else {}))
+    return table, found.assign(device=device, people=len(data.died), measure=name, **({} if "deaths" in found else {"deaths": int(data.died.sum())}), **({"doubt": doubt} if doubt else {}))
 
 
 def jobs():
@@ -274,22 +289,31 @@ def jobs():
         for name in (ACTIVITY, SITTING, LONG, AGAIN):
             if (device, name) == (WRIST, LONG):  # a wrist is almost never still for half an hour: nine days in ten have no such stretch
                 continue
-            yield "left", device, "", name, DRAWS
-            yield "adds", device, "", name, DRAWS
-        for name in (ACTIVITY, SITTING):
-            yield "risks", device, "", name, DRAWS
-            yield "fifths", device, "", name, FEWER
-            yield "tenths", device, "", name, FEWER
+            yield "left", device, "", name, "", DRAWS
+            for given in ("",) if name == ACTIVITY else ("", ACTIVITY):
+                yield "adds", device, "", name, given, DRAWS
+        for name in (ACTIVITY, SITTING, AWAKE):
+            equal = ("", HARD, *CURVES, *CUTS) if name == SITTING else ("",)
+            for given in equal:
+                yield "risks", device, "", name, given, DRAWS
+            if name == AWAKE:
+                continue
+            yield "fifths", device, "", name, "", FEWER
+            yield "tenths", device, "", name, "", FEWER
             for doubt in DOUBTS[device]:
                 if (doubt, name) in ((STILLER, ACTIVITY), (PLAIN, SITTING)):
                     continue
-                if doubt not in (TEN, HEALTHY, REST):
-                    yield "left", device, doubt, name, FEWER
-                if doubt not in (TEN, BENT, PLAIN, NO_HOURS, ASKED):
-                    yield "adds", device, doubt, name, FEWER
-                if doubt not in (UNTIL, BENT, PLAIN, NO_HOURS, ASKED):
-                    yield "risks", device, doubt, name, FEWER
-        yield "chosen", device, "", ACTIVITY, FEWER
+                if doubt not in (HEALTHY, REST):
+                    yield "left", device, doubt, name, "", FEWER
+                if doubt in (BENT, PLAIN, NO_HOURS, HOURS_KNOWN, ASKED):
+                    continue
+                for given in ("",) if name == ACTIVITY else ("", ACTIVITY):
+                    yield "adds", device, doubt, name, given, FEWER
+                for given in equal if doubt not in (FIVE, UNTIL) else ():
+                    yield "risks", device, doubt, name, given, FEWER
+        for line in LINES[device]:
+            yield "lines", device, "", SITTING, line, DRAWS
+        yield "chosen", device, "", ACTIVITY, "", FEWER
 
 
 if __name__ == "__main__":
@@ -301,7 +325,7 @@ if __name__ == "__main__":
             tables.setdefault(table if "doubt" not in found else f"doubts_{table}", []).append(found)
     for name, found in tables.items():
         t = pd.concat(found, ignore_index=True)
-        first = [c for c in ("device", "doubt", "people", "deaths", "measure", "known", "given") if c in t and name not in ("people", "day")]
+        first = [c for c in ("device", "doubt", "people", "deaths", "measure", "known", "given", "years") if c in t and name not in ("people", "day")]
         t = t[first + [c for c in t if c not in first]]
         t.to_csv(OUT / f"{name}.csv", index=False, float_format="%.4f")
         print(f"\n{name}\n{t.round(3).to_string(index=False)}")

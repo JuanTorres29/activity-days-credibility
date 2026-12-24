@@ -7,7 +7,7 @@ import pandas as pd
 
 ALLOWED = {"weighted": 0.5, "as_is": 0.5, "weight": 0.005, "lasts": 0.005, "concordance": 0.002, "gain": 1, "died": 0.01, "risk": 0.005, "ratio": 0.01, "average": 0.1}  # each machine rounds in its own way
 failed = False
-for name in ("people", "day", "left", "adds", "risks", "fifths", "tenths", "chosen", "doubts_left", "doubts_adds", "doubts_risks"):
+for name in ("people", "day", "left", "adds", "risks", "lines", "fifths", "tenths", "chosen", "doubts_left", "doubts_adds", "doubts_risks"):
     path = f"results/{name}.csv"
     saved = pd.read_csv(io.StringIO(subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True, check=True).stdout), keep_default_na=False)
     new = pd.read_csv(path, keep_default_na=False)

@@ -10,8 +10,10 @@ from xpt import Xpt
 
 RAW, OUT = pathlib.Path("data/raw"), pathlib.Path("data")
 DAY, WEEK, PEOPLE = 1440, 7, 400
-STILL, STILLER, HARD = 100, 22, 2020  # counts per minute on the hip: the usual line under which a person sits, the one closest to a posture sensor (Koster, 2016), and where moderate effort starts (Troiano, 2008)
-STILL_WRIST, HARD_WRIST, STRICT_WRIST = 10.558, 19.614, 40  # MIMS units per minute on the wrist: Koster's line there, moderate effort (both in Karas, 2022), and a line that is crossed as few minutes a day as the one of the hip
+STILL, STILLER = 100, 22  # counts per minute on the hip: the usual line under which a person sits, and the one closest to a posture sensor (Koster, 2016)
+STILL_WRIST = 10.558  # MIMS units per minute: Koster's line on the wrist (Karas, 2022)
+OVER = (500, 1000, 1500, 2020, 3000)  # lines on the hip. Moderate effort starts at 2,020 (Troiano, 2008)
+OVER_WRIST = (19.614, 25, 30, 35, 40, 50)  # and on the wrist, where it starts at 19.614 (Karas, 2022)
 
 
 def runs(mask):
@@ -76,8 +78,8 @@ def hip(path):
         good = [x.column("PAXSTAT", i, i + 1)[0] == 1 and x.column("PAXCAL", i, i + 1)[0] == 1 for i in a]
         tables.append(pd.DataFrame({
             "seqn": np.repeat(who[a], WEEK), "day": np.tile(np.arange(WEEK), n), "weekday": np.nanmax(grid("PAXDAY").reshape(-1, DAY), axis=1, initial=0).astype(int),
-            "worn": worn.sum(1), "awake": worn.sum(1), "moved": (counts * worn).sum(1), "sitting": still.sum(1), "sitting_30": sat(still), "sitting_22": (worn & (counts < STILLER)).sum(1), "hard": (worn & (counts >= HARD)).sum(1),
-            "sat_down": (moving[:, :-1] & still[:, 1:]).sum(1), "reliable": np.repeat(good, WEEK),
+            "worn": worn.sum(1), "awake": worn.sum(1), "moved": (counts * worn).sum(1), "sitting": still.sum(1), "sitting_30": sat(still), "sitting_22": (worn & (counts < STILLER)).sum(1),
+            "sat_down": (moving[:, :-1] & still[:, 1:]).sum(1), "reliable": np.repeat(good, WEEK), **{f"over_{line}": (worn & (counts >= line)).sum(1) for line in OVER},
         }))
     return pd.concat(tables, ignore_index=True)
 
@@ -101,7 +103,7 @@ def wrist(daily, minutes):
     moving = awake & ~still
     days = days.merge(pd.DataFrame({
         "seqn": which[first] // 10, "day": which[first] % 10, "sitting": still.sum(1), "sitting_30": sat(still),
-        "hard": (awake & (moved >= 1000 * HARD_WRIST)).sum(1), "strict": (awake & (moved >= 1000 * STRICT_WRIST)).sum(1), "sat_down": (moving[:, :-1] & still[:, 1:]).sum(1), "awake_minutes": awake.sum(1),
+        "sat_down": (moving[:, :-1] & still[:, 1:]).sum(1), "awake_minutes": awake.sum(1), **{f"over_{line}": (awake & (moved >= 1000 * line)).sum(1) for line in OVER_WRIST},
     }), how="left", on=["seqn", "day"])
     assert (days["awake_minutes"].isna() | (days["awake_minutes"] == days["awake"])).all(), "the minutes do not add up to the CDC's own summary of the day"
     return days.drop(columns="awake_minutes")
