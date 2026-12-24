@@ -1,0 +1,23 @@
+device,people,deaths,measure,known,given,years,risk,risk_low,risk_high
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Moderate to vigorous activity,Nine years,1.1144,1.0732,1.1586
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Moderate to vigorous activity,Nine years,1.0856,1.0461,1.1321
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 500 counts,Nine years,0.9734,0.9072,1.0491
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 500 counts,Nine years,1.0011,0.9263,1.0877
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 1000 counts,Nine years,1.0462,0.9958,1.1019
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 1000 counts,Nine years,1.0478,0.9987,1.1087
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 1500 counts,Nine years,1.0890,1.0441,1.1380
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 1500 counts,Nine years,1.0724,1.0292,1.1244
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 3000 counts,Nine years,1.1372,1.0977,1.1808
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 3000 counts,Nine years,1.0957,1.0594,1.1385
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Moderate to vigorous activity,Nine years,0.9230,0.8530,0.9990
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Moderate to vigorous activity,Nine years,0.9428,0.8779,1.0187
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 25 MIMS,Nine years,0.9725,0.9160,1.0360
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 25 MIMS,Nine years,0.9780,0.9242,1.0423
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 30 MIMS,Nine years,1.0026,0.9526,1.0586
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 30 MIMS,Nine years,0.9994,0.9504,1.0543
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 35 MIMS,Nine years,1.0211,0.9748,1.0744
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 35 MIMS,Nine years,1.0117,0.9678,1.0618
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 40 MIMS,Nine years,1.0418,0.9992,1.0915
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 40 MIMS,Nine years,1.0266,0.9848,1.0728
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 50 MIMS,Nine years,1.0757,1.0341,1.1181
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 50 MIMS,Nine years,1.0494,1.0103,1.0919

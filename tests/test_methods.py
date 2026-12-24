@@ -173,18 +173,34 @@ def test_a_real_signal_adds_and_an_empty_one_does_not():
     assert study.adds(data, "empty", data.weight, 1, data.basic).loc[0, "gain"] < 4
 
 
+def risk(data, name, before, years=study.ALL):
+    return study.risk(data, name, data.weight, 1, before, (years,)).loc[years, "risk"]
+
+
 def test_the_risk_of_one_measure_with_the_other_held_equal():
     data = people(0, count=30000)
     data.full["shadow"] = data.full["level"] + np.random.default_rng(4).normal(size=30000)  # it only knows what the level knows, and worse
-    alone = study.risk(data, "shadow", data.weight, 1, data.basic).loc[0, "risk"]
-    assert alone < 0.75 and study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, data.full["level"]])).loc[0, "risk"] == pytest.approx(1, abs=0.04)
+    assert risk(data, "shadow", data.basic) < 0.75
+    assert risk(data, "shadow", np.column_stack([data.basic, data.full["level"]])) == pytest.approx(1, abs=0.04)
+
+
+def test_a_risk_that_wears_off_is_seen_by_the_years_since_the_recording():
+    data = people(0, count=60000)
+    rng = np.random.default_rng(11)
+    early, late = rng.exponential(200 * np.exp(0.8 * data.full["level"])), 60 + rng.exponential(200, 60000)  # after five years, the level says nothing
+    data.months = np.ceil(np.where(early <= 60, early, late))
+    data.ever = (data.months <= 200).astype(float)
+    assert risk(data, "level", data.basic, "The first five") == pytest.approx(np.exp(-0.8), abs=0.03)
+    assert risk(data, "level", data.basic, "After ten") == pytest.approx(1, abs=0.04)
+    assert np.exp(-0.8) + 0.1 < risk(data, "level", data.basic) < 0.9  # one number for all the years hides both
+    assert sum(study.dead_during(data, years).sum() for years in ("The first five", "Five to ten", "After ten")) == data.ever.sum()
 
 
 def test_wide_groups_leave_part_of_the_measure_unequal():
     data = people(0, count=30000)
     data.full[study.ACTIVITY] = data.full["level"]
     data.full["shadow"] = data.full["level"] + 0.5 * np.random.default_rng(4).normal(size=30000)
-    thirds, tenths, along = (study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, study.held(data, given)])).loc[0, "risk"] for given in (*list(study.CUTS)[::2], list(study.CURVES)[0]))
+    thirds, tenths, along = (risk(data, "shadow", np.column_stack([data.basic, study.held(data, given)])) for given in (*list(study.CUTS)[::2], list(study.CURVES)[0]))
     assert study.held(data, list(study.CUTS)[0]).sum(0) == pytest.approx([10000, 10000], abs=1)
     assert thirds < tenths - 0.05 < along - 0.05 and along == pytest.approx(1, abs=0.05)
 
@@ -193,8 +209,25 @@ def test_a_curve_holds_equal_what_a_straight_line_does_not():
     data = people(0, count=30000)
     data.full[study.ACTIVITY] = np.exp(data.full["level"])  # the risk is not a straight line of what was measured
     data.full["shadow"] = data.full["level"] + 0.5 * np.random.default_rng(4).normal(size=30000)
-    line, along = (study.risk(data, "shadow", data.weight, 1, np.column_stack([data.basic, study.held(data, given)])).loc[0, "risk"] for given in (study.ACTIVITY, list(study.CURVES)[0]))
+    line, along = (risk(data, "shadow", np.column_stack([data.basic, study.held(data, given)])) for given in (study.ACTIVITY, list(study.CURVES)[0]))
     assert line < 0.85 and along == pytest.approx(1, abs=0.07)
+
+
+def test_the_noise_that_two_measures_share_comes_out_of_both():
+    rng = np.random.default_rng(12)
+    usual = rng.multivariate_normal([0, 0], [[1, -0.7], [-0.7, 1]], 60000)
+    each = usual[:, None] + rng.multivariate_normal([0, 0], [[4, -0.5], [-0.5, 1]], (60000, 5))  # activity changes more from day to day
+    asked = 0.6 * usual[:, 0] + rng.normal(size=60000)
+    months = rng.exponential(400 * np.exp(0.6 * usual[:, 0] - 0.5 * asked))  # sitting says nothing
+    names = study.ACTIVITY, study.SITTING
+    data = types.SimpleNamespace(
+        days={name: each[:, :, i] for i, name in enumerate(names)}, full={name: each[:, :, i].mean(1) for i, name in enumerate(names)}, unit={study.SITTING: 30},
+        months=np.ceil(months), ever=(months <= 108).astype(float),
+    )
+    found = study.cleaned(data, study.ACTIVITY, np.ones(60000), 1, np.column_stack([np.ones(60000), asked])).loc[0]
+    assert found["risk"] > 1.1  # but it looks as if it did, because it knows part of the activity that was not measured well
+    assert found["without_noise"] == pytest.approx(1, abs=0.04)
+    assert found["correlation"] == pytest.approx(-0.7, abs=0.02)
 
 
 def test_deaths_over_expected_are_even_when_the_measure_says_nothing():

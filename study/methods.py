@@ -40,16 +40,32 @@ def weight(short, whole, w, like):
     return (w * short * whole).sum() / (w * short**2).sum(), usual[:, 0], usual[:, 1]
 
 
-def lasting(days, w=None, gap=3):
-    """How much of the differences between people lasts: the covariance of days at least `gap` days apart."""
-    w = np.ones(len(days)) if w is None else w
+def lasting(days, w=None, gap=3, other=None):
+    """How much of the differences between people lasts: the covariance of days at least `gap` days apart, of one measure or of two."""
+    w, other = np.ones(len(days)) if w is None else w, days if other is None else other
     top = bottom = 0
     for i in range(days.shape[1]):
-        for j in range(i + gap, days.shape[1]):
-            both = days[:, i] * days[:, j]
-            ok = ~np.isnan(both)
-            top, bottom = top + (w * both)[ok].sum(), bottom + w[ok].sum()
+        for j in range(days.shape[1]):
+            if abs(i - j) >= gap:
+                both = days[:, i] * other[:, j]
+                ok = ~np.isnan(both)
+                top, bottom = top + (w * both)[ok].sum(), bottom + w[ok].sum()
     return top / bottom
+
+
+def without_noise(slopes, whole, lasts, known, w):
+    """The slopes of several measures if the recording had no noise. Their errors go together, so they are corrected at once.
+
+    `lasts` is the part of their covariance that lasts. What else is known of a person is taken as exact.
+    """
+    root = np.sqrt(w)[:, None]
+
+    def spread(like):
+        x = whole - like @ np.linalg.lstsq(like * root, whole * root, rcond=None)[0]
+        return (x * w[:, None]).T @ x / w.sum()
+
+    seen, noise = spread(known), spread(np.ones((len(w), 1))) - lasts
+    return np.linalg.solve(seen - noise, seen @ slopes)
 
 
 def logistic(X, y, w):

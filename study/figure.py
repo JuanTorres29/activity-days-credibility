@@ -43,6 +43,6 @@ if __name__ == "__main__":
                 ax.text(0.55, 60, "On the wrist, half an hour\nwithout moving is rare: almost\nnine days in ten have none.", fontsize=11, color=SOFT, va="center", linespacing=1.5)
     marks = [plt.Line2D([], [], color=color, marker="o", ms=8, mec="white", mew=0.8, lw=2.4) for color, _ in WAYS.values()]
     fig.legend(marks, [name for _, name in WAYS.values()], loc="upper left", bbox_to_anchor=(0.078, 0.985), ncols=2, frameon=False, columnspacing=1.8, borderpad=0, borderaxespad=0)
-    fig.text(0.012, 0.016, "Days recorded, out of the four to seven that each person has. What they say about the risk of death, on people the model had not seen. Lines: 95% intervals.", fontsize=10, color=SOFT)
+    fig.text(0.012, 0.016, "Days recorded, out of the four to seven that each person has. What they say about who dies, in ten years on the hip and in 57 months on the wrist, on people new to the model. Lines: 95% intervals.", fontsize=10, color=SOFT)
     fig.subplots_adjust(left=0.082, right=0.995, top=0.862, bottom=0.075, wspace=0.05, hspace=0.36)
     fig.savefig("figures/days.png", dpi=170, facecolor="white")
