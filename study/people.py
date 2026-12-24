@@ -1,7 +1,6 @@
 """One row per person: age, sex, health, and whether they died before 2020."""
 import pathlib
 
-import numpy as np
 import pandas as pd
 
 from xpt import Xpt

@@ -1,0 +1,35 @@
+device,people,deaths,measure,known,given,risk,risk_low,risk_high
+"Hip, 2003 to 2006",2980,1173,Total activity,Age and sex,,0.6612,0.6188,0.6976
+"Hip, 2003 to 2006",2980,1173,Total activity,"Age, sex and health",,0.7517,0.7026,0.7919
+"Hip, 2003 to 2006",2980,1173,Sitting,Age and sex,,1.1144,1.0939,1.1405
+"Hip, 2003 to 2006",2980,1173,Sitting,Age and sex,Moderate to vigorous activity,1.0657,1.0464,1.0896
+"Hip, 2003 to 2006",2980,1173,Sitting,Age and sex,"Total activity, along a curve",0.9214,0.8870,0.9561
+"Hip, 2003 to 2006",2980,1173,Sitting,Age and sex,"Total activity without the logarithm, along a curve",0.9496,0.9184,0.9815
+"Hip, 2003 to 2006",2980,1173,Sitting,Age and sex,"Total activity, in thirds",1.0337,1.0045,1.0652
+"Hip, 2003 to 2006",2980,1173,Sitting,Age and sex,"Total activity, in fifths",0.9967,0.9682,1.0297
+"Hip, 2003 to 2006",2980,1173,Sitting,Age and sex,"Total activity, in tenths",0.9525,0.9195,0.9883
+"Hip, 2003 to 2006",2980,1173,Sitting,"Age, sex and health",,1.0749,1.0578,1.0969
+"Hip, 2003 to 2006",2980,1173,Sitting,"Age, sex and health",Moderate to vigorous activity,1.0469,1.0265,1.0700
+"Hip, 2003 to 2006",2980,1173,Sitting,"Age, sex and health","Total activity, along a curve",0.9517,0.9093,0.9951
+"Hip, 2003 to 2006",2980,1173,Sitting,"Age, sex and health","Total activity without the logarithm, along a curve",0.9796,0.9425,1.0185
+"Hip, 2003 to 2006",2980,1173,Sitting,"Age, sex and health","Total activity, in thirds",1.0416,1.0079,1.0763
+"Hip, 2003 to 2006",2980,1173,Sitting,"Age, sex and health","Total activity, in fifths",1.0146,0.9783,1.0539
+"Hip, 2003 to 2006",2980,1173,Sitting,"Age, sex and health","Total activity, in tenths",0.9827,0.9422,1.0270
+"Wrist, 2011 to 2014",3611,433,Total activity,Age and sex,,0.6211,0.5723,0.6770
+"Wrist, 2011 to 2014",3611,433,Total activity,"Age, sex and health",,0.7456,0.6752,0.8199
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,,1.1251,1.0897,1.1616
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Moderate to vigorous activity,0.9022,0.8333,0.9764
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 40 MIMS,1.0513,1.0115,1.0966
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,"Total activity, along a curve",0.8073,0.7307,0.8849
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,"Total activity without the logarithm, along a curve",0.8565,0.7611,0.9616
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,"Total activity, in thirds",1.0246,0.9542,1.0945
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,"Total activity, in fifths",0.9622,0.8930,1.0453
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,"Total activity, in tenths",0.8590,0.7823,0.9459
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",,1.0744,1.0392,1.1137
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Moderate to vigorous activity,0.9238,0.8612,0.9960
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 40 MIMS,1.0317,0.9910,1.0764
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health","Total activity, along a curve",0.8677,0.7853,0.9574
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health","Total activity without the logarithm, along a curve",0.9249,0.8289,1.0355
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health","Total activity, in thirds",1.0110,0.9482,1.0799
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health","Total activity, in fifths",0.9802,0.9161,1.0587
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health","Total activity, in tenths",0.9010,0.8233,0.9824
