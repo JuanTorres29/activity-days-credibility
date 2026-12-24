@@ -1,7 +1,7 @@
-device,group,people,deaths,died
-"Hip, 2003 to 2006",In the study,2980,699,23.4564
-"Hip, 2003 to 2006","With a sensor, but fewer than four valid days",789,241,30.5450
-"Hip, 2003 to 2006",Without the data of a sensor,335,144,42.9851
-"Wrist, 2011 to 2014",In the study,3611,252,6.9787
-"Wrist, 2011 to 2014","With a sensor, but fewer than four valid days",458,33,7.2052
-"Wrist, 2011 to 2014",Without the data of a sensor,530,33,6.2264
+device,group,people,deaths,died,without_an_answer
+"Hip, 2003 to 2006",In the study,2980,699,23.4564,9.8322
+"Hip, 2003 to 2006","With a sensor, but fewer than four valid days",789,241,30.5450,13.5615
+"Hip, 2003 to 2006",Without the data of a sensor,335,144,42.9851,28.3582
+"Wrist, 2011 to 2014",In the study,3611,252,6.9787,13.6250
+"Wrist, 2011 to 2014","With a sensor, but fewer than four valid days",458,33,7.2052,12.2271
+"Wrist, 2011 to 2014",Without the data of a sensor,530,33,6.2264,23.0189

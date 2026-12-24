@@ -5,7 +5,7 @@ import pathlib
 import numpy as np
 import pandas as pd
 
-from methods import concordance, cox, curve, expected, folds, lasting, logistic, surprise, weight, windows, FOLDS
+from methods import concordance, cox, curve, expected, folds, lasting, logistic, surprise, weight, windows, without_noise, FOLDS
 
 OUT = pathlib.Path("results")
 HIP, WRIST = "Hip, 2003 to 2006", "Wrist, 2011 to 2014"
@@ -24,6 +24,9 @@ CUTS = {f"{ACTIVITY}, in thirds": 3, f"{ACTIVITY}, in fifths": 5, f"{ACTIVITY}, 
 ANY, KNOWN, UNKNOWN = "Any day", "The most active day, and the model knows it", "The most active day, taken for any other"
 SIZES = (1, 2, 3, 4)  # valid days in a row
 TURNS, DRAWS, FEWER = 5, 1000, 300  # ways to split the people, and samples drawn again for the intervals: main results and doubts
+SICK = ["diabetes", "heart_failure", "coronary", "heart_attack", "stroke", "emphysema", "cancer", "walks_badly"]
+ASKED = ["smoker", "ex_smoker", *SICK]
+ANSWERS = [*ASKED, "health", "bmi", "school", "income"]
 
 
 def survey(device, ages=(50, 84)):
@@ -45,7 +48,9 @@ class Data:
         d = d if hip else d[d["asleep"] < asleep]  # on the wrist, a sensor left on a table looks like someone asleep (Belcher, 2021)
         d = d[d.groupby("seqn")["seqn"].transform("size") >= least]
         over = {name: d[column] for name, column in LINES[device].items()}
-        self.usual = {name: value.mean() for name, value in {"Awake with the sensor on": d["awake"], SITTING: d["sitting"], LONG: d["sitting_30"], "Days without that": 100 * (d["sitting_30"] == 0), **over}.items()}
+        usual = {"Awake with the sensor on": d["awake"], SITTING: d["sitting"], LONG: d["sitting_30"], "Days without that": 100 * (d["sitting_30"] == 0), **over}
+        usual |= {} if hip else {"Asleep": d["asleep"], "Neither awake nor asleep": d["worn"] - d["awake"] - d["asleep"]}  # the CDC could not tell, and those minutes count as use
+        self.usual = {name: value.mean() for name, value in usual.items()}
         moved = d["moved"].clip(lower=1000 if hip else 1)
         values = {
             ACTIVITY: moved if plain else np.log(moved), UNITS: moved, SITTING: d[sitting], LONG: d["sitting_30"], AGAIN: d["sat_down"] / (d["awake"] - d["sitting"]).clip(lower=1),
@@ -88,18 +93,20 @@ def age_and_sex(people):
 
 def health(people):
     """Smoking, diagnoses, walking, weight, how they rate their own health, school and income."""
-    asked = ["smoker", "ex_smoker", "diabetes", "heart_failure", "coronary", "heart_attack", "stroke", "emphysema", "cancer", "walks_badly"]
     bmi = people["bmi"].fillna(people["bmi"].median()).to_numpy(float)
-    return np.column_stack([
-        people[asked].fillna(0), people["health"].fillna(3) - 3, np.clip(23 - bmi, 0, None) / 5, np.clip(bmi - 30, 0, None) / 5,
+    return np.column_stack([  # an answer that is missing counts as no, or as a middle value
+        people[ASKED].fillna(0), people["health"].fillna(3) - 3, np.clip(23 - bmi, 0, None) / 5, np.clip(bmi - 30, 0, None) / 5,
         people["school"].fillna(3) - 3, people["income"].fillna(2.5) - 2.5,
     ]).astype(float)
 
 
 def well(people):
     """None of seven serious diagnoses, walks without trouble and calls their own health good or better."""
-    sick = people[["diabetes", "heart_failure", "coronary", "heart_attack", "stroke", "emphysema", "cancer", "walks_badly"]].fillna(0).sum(axis=1)
-    return (sick == 0) & (people["health"] <= 3)
+    return (people[SICK].fillna(0).sum(axis=1) == 0) & (people["health"] <= 3)
+
+
+def answered(people):
+    return people[ANSWERS].notna().all(axis=1)
 
 
 def held(data, given):
@@ -200,6 +207,16 @@ def risk(data, name, w, turns, before, years=tuple(YEARS)):
     return pd.DataFrame({"risk": {y: np.exp(more * cox(X, data.months, d, w)[-1]) for y, d in died.items() if d.any()}}).rename_axis("years")
 
 
+def cleaned(data, given, w, turns, known):
+    """How many times higher the death rate is with 30 more minutes of sitting a day and another measure held equal, as recorded and without the noise of the recording, which the two share."""
+    pair = given, SITTING
+    whole, more = np.column_stack([data.full[name] for name in pair]), 30 / data.unit[SITTING]
+    lasts = np.array([[lasting(data.days[a], w, other=data.days[b]) for b in pair] for a in pair])
+    slopes = cox(np.column_stack([known[:, 1:], whole]), data.months, dead_during(data, NINE), w)[-2:]
+    clean = without_noise(slopes, whole, lasts, known, w)
+    return pd.DataFrame([{"risk": np.exp(more * slopes[1]), "without_noise": np.exp(more * clean[1]), "correlation": lasts[0, 1] / np.sqrt(lasts[0, 0] * lasts[1, 1])}])
+
+
 def fifths(data, name, w, turns, before):
     """People from the least of the measure to the most: how many died for each death that a model without the measure expected of them."""
     expects = np.zeros(len(data.died))
@@ -234,11 +251,11 @@ def who_is_in():
         people, days = survey(device)
         inside, sensor = people["seqn"].isin(Data(device).people["seqn"]), people["seqn"].isin(days["seqn"])
         for group, who in (("In the study", inside), ("With a sensor, but fewer than four valid days", sensor & ~inside), ("Without the data of a sensor", ~sensor)):
-            rows.append({"device": device, "group": group, "people": who.sum(), "deaths": dead(people, horizon)[who].sum(), "died": 100 * dead(people, horizon)[who].mean()})
+            rows.append({"device": device, "group": group, "people": who.sum(), "deaths": dead(people, horizon)[who].sum(), "died": 100 * dead(people, horizon)[who].mean(), "without_an_answer": 100 * (~answered(people[who])).mean()})
     return pd.DataFrame(rows)
 
 
-FIVE, UNTIL, HEALTHY, REST, STILLER, BENT, PLAIN, NO_HOURS, ALL_HOURS, HOURS_KNOWN, ASKED = (
+FIVE, UNTIL, HEALTHY, REST, STILLER, BENT, PLAIN, NO_HOURS, ALL_HOURS, HOURS_KNOWN, HEALTH_KNOWN = (
     "Deaths in five years", "Deaths until the end of 2019", "People in good health", "The rest of the people", "Sitting under 22 counts a minute", "A risk that bends", "Activity without the logarithm",
     "Without correcting for the hours of use", "Corrected for the hours of use, asleep or awake", "With the hours awake already in the model", "With the health questions already in the model",
 )
@@ -246,13 +263,13 @@ DOUBTS = {
     HIP: {
         FIVE: {"horizon": 60}, UNTIL: {"horizon": 10**4}, "Without the deaths of the first two years": {"only": lambda p: ~dead(p, 24)},
         "Days with 8 hours or more": {"worn": 480}, "Days with 12 hours or more": {"worn": 720}, "Only people with seven valid days": {"least": 7},
-        "Ages 50 to 69": {"ages": (50, 69)}, "Ages 70 to 84": {"ages": (70, 84)}, "With the survey's weights": {"weights": True}, HEALTHY: {"only": well}, REST: {"only": lambda p: ~well(p)}, STILLER: {"sitting": "sitting_22"},
-        BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, HOURS_KNOWN: {"known": AND_HOURS}, ASKED: {"known": AND_HEALTH},
+        "Ages 50 to 69": {"ages": (50, 69)}, "Ages 70 to 84": {"ages": (70, 84)}, "With the survey's weights": {"weights": True}, "Only people with every health answer": {"only": answered},
+        HEALTHY: {"only": well}, REST: {"only": lambda p: ~well(p)}, STILLER: {"sitting": "sitting_22"}, BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, HOURS_KNOWN: {"known": AND_HOURS}, HEALTH_KNOWN: {"known": AND_HEALTH},
     },
     WRIST: {
         "Without the deaths of the first two years": {"only": lambda p: ~dead(p, 24)}, "Days with 16 hours or more": {"worn": 960}, "Counting days with 17 hours asleep or more": {"asleep": 1441}, "Only people with seven valid days": {"least": 7},
-        "Ages 50 to 69": {"ages": (50, 69)}, "Ages 70 to 79": {"ages": (70, 79)}, "With the survey's weights": {"weights": True}, HEALTHY: {"only": well}, REST: {"only": lambda p: ~well(p)},
-        BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, ALL_HOURS: {"hours": "worn"}, HOURS_KNOWN: {"known": AND_HOURS}, ASKED: {"known": AND_HEALTH},
+        "Ages 50 to 69": {"ages": (50, 69)}, "Ages 70 to 79": {"ages": (70, 79)}, "With the survey's weights": {"weights": True}, "Only people with every health answer": {"only": answered},
+        HEALTHY: {"only": well}, REST: {"only": lambda p: ~well(p)}, BENT: {}, PLAIN: {"plain": True}, NO_HOURS: {"hours": None}, ALL_HOURS: {"hours": "worn"}, HOURS_KNOWN: {"known": AND_HOURS}, HEALTH_KNOWN: {"known": AND_HEALTH},
     },
 }
 
@@ -260,11 +277,13 @@ DOUBTS = {
 def job(table, device, doubt, name, given, draws):
     """One table for one measure, with something else held equal or nothing. The jobs are independent, so they run at the same time."""
     data = Data(device, **DOUBTS[device].get(doubt, {}))
-    if table in ("adds", "risks", "lines", "fifths"):
+    if table in ("adds", "risks", "lines", "noise", "fifths"):
         rows = []
         for known, base in ((AGE_SEX, data.basic), (AND_HEALTH, data.health)):
-            before = np.column_stack([base] + [data.hours] * (table != "fifths" and name != AWAKE) + ([held(data, given)] if given else []))
-            if table in ("risks", "lines"):
+            before = np.column_stack([base] + [data.hours] * (table != "fifths" and name != AWAKE) + ([held(data, given)] if given and table != "noise" else []))
+            if table == "noise":
+                found = with_intervals(data, lambda w, turns: cleaned(data, given, w, turns, before), draws).assign(deaths=int(dead_during(data, NINE).sum()))
+            elif table in ("risks", "lines"):
                 years = (NINE,) if table == "lines" else (NINE, ALL) if doubt else tuple(YEARS)
                 found = with_intervals(data, lambda w, turns: risk(data, name, w, turns, before, years), draws)
                 found["deaths"] = [int(dead_during(data, y).sum()) for y in found["years"]]
@@ -272,6 +291,8 @@ def job(table, device, doubt, name, given, draws):
                 found = with_intervals(data, lambda w, turns: (adds if table == "adds" else fifths)(data, name, w, turns, before), draws)
             rows.append(found.assign(known=known, given=given))
         found = pd.concat(rows)
+    elif table == "whole":
+        found = with_intervals(data, lambda w, turns: adds(data, name, w, turns, data.basic), draws)
     elif table == "tenths":
         found = with_intervals(data, lambda w, turns: tenths(data, name, w, turns), draws)
     elif table == "chosen":
@@ -290,6 +311,7 @@ def jobs():
             if (device, name) == (WRIST, LONG):  # a wrist is almost never still for half an hour: nine days in ten have no such stretch
                 continue
             yield "left", device, "", name, "", DRAWS
+            yield "whole", device, "", name, "", DRAWS
             for given in ("",) if name == ACTIVITY else ("", ACTIVITY):
                 yield "adds", device, "", name, given, DRAWS
         for name in (ACTIVITY, SITTING, AWAKE):
@@ -305,7 +327,7 @@ def jobs():
                     continue
                 if doubt not in (HEALTHY, REST):
                     yield "left", device, doubt, name, "", FEWER
-                if doubt in (BENT, PLAIN, NO_HOURS, HOURS_KNOWN, ASKED):
+                if doubt in (BENT, PLAIN, NO_HOURS, HOURS_KNOWN, HEALTH_KNOWN):
                     continue
                 for given in ("",) if name == ACTIVITY else ("", ACTIVITY):
                     yield "adds", device, doubt, name, given, FEWER
@@ -313,6 +335,8 @@ def jobs():
                     yield "risks", device, doubt, name, given, FEWER
         for line in LINES[device]:
             yield "lines", device, "", SITTING, line, DRAWS
+        for given in (ACTIVITY, *LINES[device]):
+            yield "noise", device, "", SITTING, given, FEWER
         yield "chosen", device, "", ACTIVITY, "", FEWER
 
 

@@ -1,0 +1,27 @@
+device,people,deaths,measure,known,given,risk,without_noise,correlation,risk_low,risk_high,without_noise_low,without_noise_high,correlation_low,correlation_high
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Total activity,0.9437,0.9397,-0.8535,0.8815,1.0202,0.8661,1.0356,-0.8709,-0.8362
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Total activity,0.9726,0.9719,-0.8535,0.9025,1.0594,0.8853,1.0847,-0.8709,-0.8362
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Moderate to vigorous activity,1.1144,1.1451,-0.4743,1.0750,1.1594,1.0947,1.2000,-0.5119,-0.4339
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Moderate to vigorous activity,1.0856,1.1129,-0.4743,1.0478,1.1314,1.0625,1.1740,-0.5119,-0.4339
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 500 counts,0.9734,0.9745,-0.8820,0.9080,1.0505,0.8952,1.0729,-0.8934,-0.8702
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 500 counts,1.0011,1.0083,-0.8820,0.9279,1.0845,0.9183,1.1195,-0.8934,-0.8702
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 1000 counts,1.0462,1.0594,-0.7517,0.9971,1.1015,0.9974,1.1293,-0.7725,-0.7293
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 1000 counts,1.0478,1.0642,-0.7517,1.0018,1.1029,1.0034,1.1387,-0.7725,-0.7293
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 1500 counts,1.0890,1.1134,-0.6165,1.0439,1.1379,1.0546,1.1781,-0.6460,-0.5849
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 1500 counts,1.0724,1.0960,-0.6165,1.0312,1.1277,1.0414,1.1676,-0.6460,-0.5849
+"Hip, 2003 to 2006",2980,618,Sitting,Age and sex,Minutes over 3000 counts,1.1372,1.1737,-0.2744,1.0999,1.1803,1.1257,1.2263,-0.3134,-0.2313
+"Hip, 2003 to 2006",2980,618,Sitting,"Age, sex and health",Minutes over 3000 counts,1.0957,1.1260,-0.2744,1.0568,1.1384,1.0747,1.1832,-0.3134,-0.2313
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Total activity,0.8877,0.8747,-0.9252,0.7957,0.9800,0.7615,0.9867,-0.9320,-0.9171
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Total activity,0.9406,0.9350,-0.9252,0.8375,1.0280,0.8090,1.0479,-0.9320,-0.9171
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Moderate to vigorous activity,0.9230,0.9224,-0.8917,0.8548,0.9924,0.8418,1.0142,-0.9008,-0.8822
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Moderate to vigorous activity,0.9428,0.9422,-0.8917,0.8817,1.0216,0.8650,1.0394,-0.9008,-0.8822
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 25 MIMS,0.9725,0.9762,-0.7949,0.9162,1.0356,0.9081,1.0508,-0.8124,-0.7789
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 25 MIMS,0.9780,0.9813,-0.7949,0.9253,1.0438,0.9174,1.0613,-0.8124,-0.7789
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 30 MIMS,1.0026,1.0089,-0.7080,0.9530,1.0541,0.9493,1.0717,-0.7292,-0.6875
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 30 MIMS,0.9994,1.0050,-0.7080,0.9514,1.0565,0.9464,1.0759,-0.7292,-0.6875
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 35 MIMS,1.0211,1.0278,-0.6326,0.9765,1.0694,0.9732,1.0865,-0.6584,-0.6074
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 35 MIMS,1.0117,1.0178,-0.6326,0.9667,1.0612,0.9640,1.0801,-0.6584,-0.6074
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 40 MIMS,1.0418,1.0491,-0.5649,1.0007,1.0836,0.9981,1.1028,-0.5966,-0.5376
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 40 MIMS,1.0266,1.0336,-0.5649,0.9833,1.0714,0.9793,1.0912,-0.5966,-0.5376
+"Wrist, 2011 to 2014",3611,433,Sitting,Age and sex,Minutes over 50 MIMS,1.0757,1.0858,-0.4213,1.0418,1.1156,1.0419,1.1359,-0.4599,-0.3895
+"Wrist, 2011 to 2014",3611,433,Sitting,"Age, sex and health",Minutes over 50 MIMS,1.0494,1.0593,-0.4213,1.0124,1.0903,1.0115,1.1120,-0.4599,-0.3895

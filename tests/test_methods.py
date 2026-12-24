@@ -213,6 +213,23 @@ def test_a_curve_holds_equal_what_a_straight_line_does_not():
     assert line < 0.85 and along == pytest.approx(1, abs=0.07)
 
 
+def test_the_noise_that_two_measures_share_comes_out_of_both():
+    rng = np.random.default_rng(12)
+    usual = rng.multivariate_normal([0, 0], [[1, -0.7], [-0.7, 1]], 60000)
+    each = usual[:, None] + rng.multivariate_normal([0, 0], [[4, -0.5], [-0.5, 1]], (60000, 5))  # activity changes more from day to day
+    asked = 0.6 * usual[:, 0] + rng.normal(size=60000)
+    months = rng.exponential(400 * np.exp(0.6 * usual[:, 0] - 0.5 * asked))  # sitting says nothing
+    names = study.ACTIVITY, study.SITTING
+    data = types.SimpleNamespace(
+        days={name: each[:, :, i] for i, name in enumerate(names)}, full={name: each[:, :, i].mean(1) for i, name in enumerate(names)}, unit={study.SITTING: 30},
+        months=np.ceil(months), ever=(months <= 108).astype(float),
+    )
+    found = study.cleaned(data, study.ACTIVITY, np.ones(60000), 1, np.column_stack([np.ones(60000), asked])).loc[0]
+    assert found["risk"] > 1.1  # but it looks as if it did, because it knows part of the activity that was not measured well
+    assert found["without_noise"] == pytest.approx(1, abs=0.04)
+    assert found["correlation"] == pytest.approx(-0.7, abs=0.02)
+
+
 def test_deaths_over_expected_are_even_when_the_measure_says_nothing():
     data = people(0.5, count=20000)
     data.full["empty"] = np.random.default_rng(6).normal(size=20000)

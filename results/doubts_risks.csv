@@ -27,6 +27,10 @@ device,doubt,people,deaths,measure,known,given,years,risk,risk_low,risk_high
 "Hip, 2003 to 2006",With the survey's weights,2980,1173,Total activity,Age and sex,,Until the end of 2019,0.6554,0.6073,0.6967
 "Hip, 2003 to 2006",With the survey's weights,2980,618,Total activity,"Age, sex and health",,Nine years,0.6740,0.5977,0.7421
 "Hip, 2003 to 2006",With the survey's weights,2980,1173,Total activity,"Age, sex and health",,Until the end of 2019,0.7578,0.6989,0.8075
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Total activity,Age and sex,,Nine years,0.6178,0.5561,0.6752
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Total activity,Age and sex,,Until the end of 2019,0.6712,0.6261,0.7115
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Total activity,"Age, sex and health",,Nine years,0.7234,0.6575,0.7926
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Total activity,"Age, sex and health",,Until the end of 2019,0.7625,0.7128,0.8043
 "Hip, 2003 to 2006",People in good health,1172,105,Total activity,Age and sex,,Nine years,0.7940,0.6586,0.9575
 "Hip, 2003 to 2006",People in good health,1172,254,Total activity,Age and sex,,Until the end of 2019,0.8523,0.7523,0.9497
 "Hip, 2003 to 2006",People in good health,1172,105,Total activity,"Age, sex and health",,Nine years,0.8587,0.6951,1.0149
@@ -231,6 +235,34 @@ device,doubt,people,deaths,measure,known,given,years,risk,risk_low,risk_high
 "Hip, 2003 to 2006",With the survey's weights,2980,1173,Sitting,Age and sex,"Total activity, in tenths",Until the end of 2019,0.9509,0.9062,0.9959
 "Hip, 2003 to 2006",With the survey's weights,2980,618,Sitting,"Age, sex and health","Total activity, in tenths",Nine years,1.0409,0.9443,1.1625
 "Hip, 2003 to 2006",With the survey's weights,2980,1173,Sitting,"Age, sex and health","Total activity, in tenths",Until the end of 2019,0.9906,0.9417,1.0420
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,Age and sex,,Nine years,1.1607,1.1188,1.2050
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,Age and sex,,Until the end of 2019,1.1067,1.0845,1.1326
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,"Age, sex and health",,Nine years,1.1019,1.0599,1.1444
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,"Age, sex and health",,Until the end of 2019,1.0687,1.0495,1.0922
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,Age and sex,Moderate to vigorous activity,Nine years,1.1147,1.0708,1.1595
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,Age and sex,Moderate to vigorous activity,Until the end of 2019,1.0611,1.0405,1.0836
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,"Age, sex and health",Moderate to vigorous activity,Nine years,1.0822,1.0339,1.1300
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,"Age, sex and health",Moderate to vigorous activity,Until the end of 2019,1.0427,1.0200,1.0673
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,Age and sex,"Total activity, along a curve",Nine years,0.9664,0.8959,1.0413
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,Age and sex,"Total activity, along a curve",Until the end of 2019,0.9276,0.8905,0.9604
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,"Age, sex and health","Total activity, along a curve",Nine years,0.9913,0.9103,1.0866
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,"Age, sex and health","Total activity, along a curve",Until the end of 2019,0.9566,0.9108,1.0006
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,Age and sex,"Total activity without the logarithm, along a curve",Nine years,0.9516,0.8890,1.0193
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,Age and sex,"Total activity without the logarithm, along a curve",Until the end of 2019,0.9500,0.9150,0.9840
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,"Age, sex and health","Total activity without the logarithm, along a curve",Nine years,0.9784,0.9134,1.0570
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,"Age, sex and health","Total activity without the logarithm, along a curve",Until the end of 2019,0.9776,0.9386,1.0202
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,Age and sex,"Total activity, in thirds",Nine years,1.1052,1.0466,1.1665
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,Age and sex,"Total activity, in thirds",Until the end of 2019,1.0366,1.0071,1.0653
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,"Age, sex and health","Total activity, in thirds",Nine years,1.0960,1.0366,1.1700
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,"Age, sex and health","Total activity, in thirds",Until the end of 2019,1.0435,1.0085,1.0805
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,Age and sex,"Total activity, in fifths",Nine years,1.0505,0.9911,1.1104
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,Age and sex,"Total activity, in fifths",Until the end of 2019,1.0001,0.9756,1.0294
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,"Age, sex and health","Total activity, in fifths",Nine years,1.0579,0.9886,1.1283
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,"Age, sex and health","Total activity, in fifths",Until the end of 2019,1.0156,0.9816,1.0515
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,Age and sex,"Total activity, in tenths",Nine years,1.0007,0.9309,1.0720
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,Age and sex,"Total activity, in tenths",Until the end of 2019,0.9551,0.9258,0.9876
+"Hip, 2003 to 2006",Only people with every health answer,2687,527,Sitting,"Age, sex and health","Total activity, in tenths",Nine years,1.0269,0.9522,1.1149
+"Hip, 2003 to 2006",Only people with every health answer,2687,1024,Sitting,"Age, sex and health","Total activity, in tenths",Until the end of 2019,0.9833,0.9440,1.0249
 "Hip, 2003 to 2006",People in good health,1172,105,Sitting,Age and sex,,Nine years,0.9970,0.9394,1.0687
 "Hip, 2003 to 2006",People in good health,1172,254,Sitting,Age and sex,,Until the end of 2019,0.9864,0.9559,1.0243
 "Hip, 2003 to 2006",People in good health,1172,105,Sitting,"Age, sex and health",,Nine years,0.9984,0.9393,1.0686
@@ -343,6 +375,10 @@ device,doubt,people,deaths,measure,known,given,years,risk,risk_low,risk_high
 "Wrist, 2011 to 2014",With the survey's weights,3611,433,Total activity,Age and sex,,Until the end of 2019,0.6506,0.5810,0.7239
 "Wrist, 2011 to 2014",With the survey's weights,3611,433,Total activity,"Age, sex and health",,Nine years,0.7950,0.7011,0.8849
 "Wrist, 2011 to 2014",With the survey's weights,3611,433,Total activity,"Age, sex and health",,Until the end of 2019,0.7950,0.7011,0.8849
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Total activity,Age and sex,,Nine years,0.6769,0.6153,0.7368
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Total activity,Age and sex,,Until the end of 2019,0.6769,0.6153,0.7368
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Total activity,"Age, sex and health",,Nine years,0.7787,0.6989,0.8568
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Total activity,"Age, sex and health",,Until the end of 2019,0.7787,0.6989,0.8568
 "Wrist, 2011 to 2014",People in good health,1441,71,Total activity,Age and sex,,Nine years,0.7744,0.6277,1.0180
 "Wrist, 2011 to 2014",People in good health,1441,71,Total activity,Age and sex,,Until the end of 2019,0.7744,0.6277,1.0180
 "Wrist, 2011 to 2014",People in good health,1441,71,Total activity,"Age, sex and health",,Nine years,0.8086,0.6388,1.0095
@@ -551,6 +587,34 @@ device,doubt,people,deaths,measure,known,given,years,risk,risk_low,risk_high
 "Wrist, 2011 to 2014",With the survey's weights,3611,433,Sitting,Age and sex,"Total activity, in tenths",Until the end of 2019,0.8743,0.7466,1.0220
 "Wrist, 2011 to 2014",With the survey's weights,3611,433,Sitting,"Age, sex and health","Total activity, in tenths",Nine years,0.9154,0.7960,1.0526
 "Wrist, 2011 to 2014",With the survey's weights,3611,433,Sitting,"Age, sex and health","Total activity, in tenths",Until the end of 2019,0.9154,0.7960,1.0526
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,,Nine years,1.1174,1.0843,1.1561
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,,Until the end of 2019,1.1174,1.0843,1.1561
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health",,Nine years,1.0770,1.0447,1.1144
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health",,Until the end of 2019,1.0770,1.0447,1.1144
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,Moderate to vigorous activity,Nine years,0.9377,0.8754,1.0111
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,Moderate to vigorous activity,Until the end of 2019,0.9377,0.8754,1.0111
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health",Moderate to vigorous activity,Nine years,0.9543,0.8911,1.0272
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health",Moderate to vigorous activity,Until the end of 2019,0.9543,0.8911,1.0272
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, along a curve",Nine years,0.8903,0.7957,0.9717
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, along a curve",Until the end of 2019,0.8903,0.7957,0.9717
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, along a curve",Nine years,0.9467,0.8555,1.0343
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, along a curve",Until the end of 2019,0.9467,0.8555,1.0343
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity without the logarithm, along a curve",Nine years,0.7933,0.6959,0.8843
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity without the logarithm, along a curve",Until the end of 2019,0.7933,0.6959,0.8843
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity without the logarithm, along a curve",Nine years,0.8668,0.7634,0.9712
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity without the logarithm, along a curve",Until the end of 2019,0.8668,0.7634,0.9712
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, in thirds",Nine years,1.0490,0.9847,1.1072
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, in thirds",Until the end of 2019,1.0490,0.9847,1.1072
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, in thirds",Nine years,1.0298,0.9700,1.0900
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, in thirds",Until the end of 2019,1.0298,0.9700,1.0900
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, in fifths",Nine years,0.9826,0.9238,1.0433
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, in fifths",Until the end of 2019,0.9826,0.9238,1.0433
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, in fifths",Nine years,0.9916,0.9245,1.0520
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, in fifths",Until the end of 2019,0.9916,0.9245,1.0520
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, in tenths",Nine years,0.9095,0.8246,0.9929
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,Age and sex,"Total activity, in tenths",Until the end of 2019,0.9095,0.8246,0.9929
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, in tenths",Nine years,0.9429,0.8565,1.0209
+"Wrist, 2011 to 2014",Only people with every health answer,3119,367,Sitting,"Age, sex and health","Total activity, in tenths",Until the end of 2019,0.9429,0.8565,1.0209
 "Wrist, 2011 to 2014",People in good health,1441,71,Sitting,Age and sex,,Nine years,1.0331,0.9449,1.1040
 "Wrist, 2011 to 2014",People in good health,1441,71,Sitting,Age and sex,,Until the end of 2019,1.0331,0.9449,1.1040
 "Wrist, 2011 to 2014",People in good health,1441,71,Sitting,"Age, sex and health",,Nine years,1.0339,0.9491,1.1005
